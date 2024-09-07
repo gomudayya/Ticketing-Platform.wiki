@@ -12,20 +12,20 @@
 ```java
 public OrderDetailsResponse orderTickets(Long userId, Long showId, List<SeatDto> seats) {
 
-		//1. 주문요청이 온 Ticket들을 레디스에서 조회해 온다.
-		List<CachedTicket> cachedTickets = ticketCacheService.findCachedTickets(showId, seats);
+	//1. 주문요청이 온 Ticket들을 레디스에서 조회해 온다.
+	List<CachedTicket> cachedTickets = ticketCacheService.findCachedTickets(showId, seats);
 
-		//2. 주문 요청한 Ticket들이 모두 Available한지 검사한다.
-		//   하나라도 Available 하지 않은 것이 있다면 예외를 발생시킨다.
-	  if (isNotAvailable(cachedTickets)) {
-		     throw new TicketAlreadyReservedException();
-		}
+	//2. 주문 요청한 Ticket들이 모두 Available한지 검사한다.
+	//   하나라도 Available 하지 않은 것이 있다면 예외를 발생시킨다.
+        if (isNotAvailable(cachedTickets)) {
+                throw new TicketAlreadyReservedException();
+	}
 		
-		//3. 티켓이 모두 Available 하므로 이후 티켓의 상태를 Selected로 변경하고 저장한다.
-    cachedTickets.forEach(ticket -> ticket.isSelected());
-		ticketCacheService.save(cachedTickets);
+	//3. 티켓이 모두 Available 하므로 이후 티켓의 상태를 Selected로 변경하고 저장한다.
+        cachedTickets.forEach(ticket -> ticket.isSelected());
+	ticketCacheService.save(cachedTickets);
 		
-		//4. 이후 주문 생성 및 캐시와 DB간의 동기화 로직...
+	//4. 이후 주문 생성 및 캐시와 DB간의 동기화 로직...
 }
 
 private boolean isNotAvailable(List<CachedTicket> cachedTickets) {
